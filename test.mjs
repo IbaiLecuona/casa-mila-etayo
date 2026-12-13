@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import worker, { parseCalendar } from './worker/index.mjs';
+
+const calendar = events => 'BEGIN:VCALENDAR\nVERSION:2.0\n' + events + 'END:VCALENDAR';
+const stay = (start, end, extra = '') =>
+  'BEGIN:VEVENT\nDTSTART;VALUE=DATE:' + start + '\nDTEND:' + end + '\n' + extra + 'END:VEVENT\n';
+
+assert.deepEqual(parseCalendar(calendar('')), []);
+assert.deepEqual(parseCalendar(calendar(
+  stay('20270202','20270204') + stay('20270201','20270203') +
+  stay('20270204','20270205') + stay('20270206','20270208','STATUS:CANCELLED\n')
+)), [['2027-02-01','2027-02-05']]);
+assert.throws(() => parseCalendar(calendar(stay('20270229','20270301'))));
+assert.throws(() => parseCalendar(calendar(stay('20270202','20270201'))));
+assert.throws(() => parseCalendar('<html>error</html>'));
+
+const html = readFileSync('public/index.html','utf8');
+for (const name of readdirSync('public/fotos')) assert.ok(html.includes('fotos/' + name), name);
+for (const [,file] of html.matchAll(/(?:src|data-full|href)="(fotos\/[^"]+)"/g)) readFileSync('public/' + file);
+assert.ok(!html.includes('ical.booking.com'));
+
+const endpoint = 'https://example.org/api/disponibilidad';
+assert.equal((await worker.fetch(new Request(endpoint), {})).status, 503);
+assert.equal((await worker.fetch(new Request(endpoint, {method: 'POST'}), {})).status, 405);
