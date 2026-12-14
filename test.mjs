@@ -36,3 +36,9 @@ for (const section of ['contacto','disponibilidad']) {
 for (const file of ['index.html','main.js','calendar.js','styles.css']) {
   assert.doesNotMatch(readFileSync('public/'+file,'utf8'), /booking\.com|mailto:/i);
 }
+
+const reserve = html.match(/<a\b[^>]*\bdirect-link\b[^>]*href="([^"]+)"[^>]*>/);
+assert.ok(reserve, 'Botón Reservar en la cabecera');
+assert.ok(reserve[1].startsWith('https://wa.me/34606082209?text='));
+assert.ok(links.filter(link=>link.startsWith('https://wa.me/')).every(link=>link === reserve[1]));
+assert.match(new URL(reserve[1]).searchParams.get('text'), /Casa Mila.*Entrada.*Salida.*personas/s);

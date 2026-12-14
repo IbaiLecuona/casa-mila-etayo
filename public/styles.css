@@ -195,13 +195,13 @@ nav .btn{text-align:center;margin-top:8px}
 
 /* Reserva directa */
 header nav{margin-left:auto}
-.direct-link{white-space:nowrap;font-size:15px;padding:11px 22px}
+.direct-link{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:15px;padding:11px 22px}
 .hero-actions,.direct-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .hero-actions{justify-content:center;gap:12px 24px;margin-top:30px}
 .explore{font-weight:600;text-underline-offset:5px;padding-block:10px}
 .direct-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border:1px solid #43533b;line-height:1.5}
 .direct-actions .call{background:transparent;color:#344734}
-.direct-actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.direct-link svg,.direct-actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .direct-link:hover,.direct-actions .btn:hover{background:#263528;color:#fff}
 #contacto h2{font-size:clamp(34px,4.6vw,54px)}
 footer a{text-underline-offset:5px}
@@ -217,6 +217,8 @@ footer a{text-underline-offset:5px}
 @media(max-width:420px){
  header{gap:7px;padding-inline:12px}
  .brand{font-size:clamp(21px,6.6vw,27px)}
- header button,.direct-link{font-size:14px;padding:9px 10px}
+ header button,.direct-link{font-size:14px;padding:9px 8px}
+ .direct-link{gap:5px}
+ .direct-link svg{width:18px;height:18px}
  .hero-actions{flex-direction:column}
 }
