@@ -3,9 +3,9 @@ La versión para servidor está preparada para Cloudflare Workers con recursos e
 
 1. Desde la carpeta descomprimida, con Node.js y Wrangler configurados, ejecuta npx wrangler secret put BOOKING_ICAL_URL e introduce el enlace privado de exportación de Booking cuando lo solicite. Nunca lo pongas en el HTML, el código, el historial de comandos ni el archivo de configuración.
 2. Configura el acceso privado si es para pruebas. Despliega con npx wrangler deploy únicamente cuando tengas autorización para publicar en ese destino.
-3. Comprueba en el dominio de destino que /api/disponibilidad devuelve solo busy (intervalos de noches bloqueadas) y updated (hora de consulta en milisegundos). La salida de cada intervalo queda excluida. La página indicará «Última consulta a Booking» cuando haya recibido datos del servidor.
+3. Comprueba en el dominio de destino que /api/disponibilidad devuelve solo busy (intervalos de noches bloqueadas) y updated (hora de consulta en milisegundos). La salida de cada intervalo queda excluida. La página indicará «Última actualización» cuando haya recibido datos del servidor.
 
-La página consulta el servidor al abrirse y cada diez minutos mientras se ve. El servidor reutiliza las fechas hasta diez minutos por instancia. La actualización del origen depende de Booking. No se envían reservas ni se modifican tarifas. El visitante debe confirmar las fechas en Booking.
+La página consulta el servidor al abrirse y cada diez minutos mientras se ve. El servidor reutiliza las fechas hasta diez minutos por instancia. La actualización del origen depende de Booking. No se envían reservas ni se modifican tarifas. Las consultas y reservas se atienden por teléfono o WhatsApp en el +34 606 082 209. Para que las reservas directas aparezcan en la web hay que bloquear las noches en Booking y comprobar que la exportación iCal incluye esos bloqueos.
 
 Sin conexión al servidor o si falla Booking, el calendario muestra «Por confirmar». No contiene copias de reservas.
 

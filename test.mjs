@@ -23,3 +23,16 @@ assert.ok(!html.includes('ical.booking.com'));
 const endpoint = 'https://example.org/api/disponibilidad';
 assert.equal((await worker.fetch(new Request(endpoint), {})).status, 503);
 assert.equal((await worker.fetch(new Request(endpoint, {method: 'POST'}), {})).status, 405);
+
+const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)].map(m=>m[1]);
+for (const link of links) {
+  if (link.startsWith('#')) assert.ok(html.includes('id="'+link.slice(1)+'"'), link);
+  else assert.ok(link === 'tel:+34606082209' || link.startsWith('https://wa.me/34606082209?text=') || link.startsWith('https://www.google.com/maps/'), link);
+}
+for (const section of ['contacto','disponibilidad']) {
+  const block = html.split('id="'+section+'"')[1].split('</section>')[0];
+  assert.ok(block.includes('tel:+34606082209') && block.includes('https://wa.me/34606082209?text='));
+}
+for (const file of ['index.html','main.js','calendar.js','styles.css']) {
+  assert.doesNotMatch(readFileSync('public/'+file,'utf8'), /booking\.com|mailto:/i);
+}

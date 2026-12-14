@@ -33,7 +33,7 @@ function render(){
   month.setUTCDate(month.getUTCDate()+1);
  }
  days.replaceChildren(frag);
- get("stamp").textContent=valid ? "Última consulta a Booking · "+stamp.format(data.updated)+" (Madrid)" : "Disponibilidad por confirmar. Consulta las fechas en Booking.";
+ get("stamp").textContent=valid ? "Última actualización · "+stamp.format(data.updated)+" (Madrid)" : "No hemos podido actualizar el calendario. Confirma las fechas por teléfono o WhatsApp.";
  get("open").textContent=valid?"Sin bloqueo":"Por confirmar";
  get("open").className=valid?"":"unknown";
 }
