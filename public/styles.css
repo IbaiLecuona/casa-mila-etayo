@@ -129,7 +129,7 @@ nav .btn{text-align:center;margin-top:8px}
 #viewer p{margin:2px 0 0}
 }
 
-#disponibilidad{--free:#83c9a0;--busy:#bc4136;display:grid;grid-template-columns:1fr 1.08fr;column-gap:6%;padding-block:58px;align-items:center}
+#disponibilidad{--free:#b6c8a7;--busy:#a34b3f;display:grid;grid-template-columns:1fr 1.08fr;column-gap:6%;padding-block:58px;align-items:center}
 
 #disponibilidad [hidden]{display:none}
 
@@ -155,9 +155,9 @@ nav .btn{text-align:center;margin-top:8px}
 
 #cal-days,.m-grid{min-height:265px;grid-template-rows:repeat(6,1fr)}
 
-#cal-days span,.m-grid span{display:grid;place-items:center;min-height:40px;font:600 15px system-ui;border-radius:5px;background:var(--free);color:#123d29}
+#cal-days span,.m-grid span{display:grid;place-items:center;min-height:40px;font:600 15px system-ui;border-radius:5px;background:var(--free);color:#293c26}
 
-#cal-days .past,.m-grid .past{color:#77776c;background:none;font-weight:400}
+#cal-days .past,.m-grid .past{color:#706f63;background:none;font-weight:400}
 
 #cal-days .unknown{background:#e5e3d9;color:#535546}
 
@@ -197,8 +197,9 @@ nav .btn{text-align:center;margin-top:8px}
 header nav{margin-left:auto}
 .direct-link{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:15px;padding:11px 22px}
 .hero-actions,.direct-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.hero-actions{justify-content:center;gap:12px 24px;margin-top:30px}
-.explore{font-weight:600;text-underline-offset:5px;padding-block:10px}
+.hero-actions{justify-content:center;gap:12px 16px;margin-top:30px}
+.hero-actions .btn{width:min(100%,13rem);padding-inline:16px}
+.hero-actions .btn:hover,.hero-actions .btn:focus-visible{background:#e3e9d9;color:#293c26}
 .direct-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border:1px solid #43533b;line-height:1.5}
 .direct-actions .call{background:transparent;color:#344734}
 .direct-link svg,.direct-actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
