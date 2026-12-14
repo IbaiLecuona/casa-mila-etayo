@@ -44,14 +44,31 @@ export function parseCalendar(raw){
  return merged;
 }
 let memo=null,pending=null;
+// Return only fixed diagnostic codes, never URLs, error messages or guest data.
+class CalendarError extends Error {}
+function fail(code){throw new CalendarError(code)}
 async function readBooking(value){
- const url=new URL(value);
- if(url.origin!=="https://ical.booking.com"||url.pathname!=="/v1/export"||url.username||url.password||!url.searchParams.get("t")) invalid();
- const response=await fetch(url,{redirect:"error",signal:AbortSignal.timeout(8000),headers:{Accept:"text/calendar, */*;q=0.1"}});
- if(response.status!==200||Number(response.headers.get("content-length"))>2097152) invalid();
- const raw=await response.text();
- if(raw.length>2097152) invalid();
- return {busy:parseCalendar(raw),updated:Date.now()};
+ let url;
+ try{
+  const clean=value.trim().replace(/^BOOKING_ICAL_URL\s*=\s*/,"").replace(/^["'`<]|["'`>]$/g,"").trim();
+  url=new URL(clean);
+ }catch{fail("CONFIG_URL")}
+ if(url.origin!=="https://ical.booking.com"||url.pathname!=="/v1/export"||url.username||url.password||!url.searchParams.get("t")) fail("CONFIG_URL");
+ const signal=AbortSignal.timeout(8500);
+ let response,raw;
+ try{
+  response=await fetch(url.href,{redirect:"manual",signal,headers:{Accept:"text/calendar, */*;q=0.1"}});
+  if(response.status!==200) fail("ICAL_HTTP_"+response.status);
+  if(Number(response.headers.get("content-length"))>2097152) fail("ICAL_SIZE");
+  raw=await response.text();
+ }catch(e){
+  if(e instanceof CalendarError) throw e;
+  fail(signal.aborted?"ICAL_TIMEOUT":"ICAL_NETWORK");
+ }
+ if(raw.length>2097152) fail("ICAL_SIZE");
+ if(!raw.trimStart().startsWith("BEGIN:VCALENDAR")) fail("ICAL_CONTENT");
+ try{return {busy:parseCalendar(raw),updated:Date.now()}}
+ catch{fail("ICAL_FORMAT")}
 }
 export default {
  async fetch(request,env){
@@ -60,12 +77,12 @@ export default {
   if(request.method!=="GET")return new Response(null,{status:405,headers:{Allow:"GET"}});
   const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
   try{
-   if(!env.BOOKING_ICAL_URL) invalid();
+   if(!env.BOOKING_ICAL_URL) fail("CONFIG_MISSING");
    if(!memo||Date.now()-memo.updated>=600000){
     pending??=readBooking(env.BOOKING_ICAL_URL).finally(()=>{pending=null});
     memo=await pending;
    }
    return Response.json(memo,{headers});
-  }catch{return Response.json({error:"No se pudo consultar la disponibilidad."},{status:503,headers})}
+  }catch(e){return Response.json({code:e instanceof CalendarError?e.message:"INTERNAL",error:"No se pudo consultar la disponibilidad."},{status:503,headers})}
  }
 };
