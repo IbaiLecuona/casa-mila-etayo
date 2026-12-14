@@ -42,3 +42,28 @@ assert.ok(reserve, 'Botón Reservar en la cabecera');
 assert.ok(reserve[1].startsWith('https://wa.me/34606082209?text='));
 assert.ok(links.filter(link=>link.startsWith('https://wa.me/')).every(link=>link === reserve[1]));
 assert.match(new URL(reserve[1]).searchParams.get('text'), /Casa Mila.*Entrada.*Salida.*personas/s);
+
+// Exercise the public response without contacting the provider.
+const realFetch=globalThis.fetch;
+const config={BOOKING_ICAL_URL:'https://ical.booking.com/v1/export?t=test-only'};
+const getDates=()=>worker.fetch(new Request(endpoint),config);
+try {
+  globalThis.fetch=async()=>new Response('unavailable',{status:502});
+  const failed=await getDates();
+  assert.equal(failed.status,503);
+  assert.equal((await failed.json()).code,'ICAL_HTTP_502');
+  globalThis.fetch=async(_,options)=>{
+    assert.ok(options.signal && !options.signal.aborted);
+    return new Response(calendar(stay('20271228','20271231','SUMMARY:Private note\n')));
+  };
+  const [a,b]=await Promise.all([getDates(),getDates()]);
+  for(const response of [a,b]) {
+    assert.equal(response.status,200);
+    const data=await response.json();
+    assert.deepEqual(Object.keys(data).sort(),['busy','updated']);
+    assert.deepEqual(data.busy,[['2027-12-28','2027-12-31']]);
+    assert.ok(Number.isFinite(data.updated));
+  }
+  globalThis.fetch=async()=>{throw Error('Unexpected refresh')};
+  assert.equal((await getDates()).status,200);
+} finally {globalThis.fetch=realFetch}

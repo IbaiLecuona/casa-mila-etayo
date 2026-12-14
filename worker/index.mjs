@@ -43,7 +43,7 @@ export function parseCalendar(raw){
  }
  return merged;
 }
-let memo=null,pending=null;
+let memo=null;
 // Return only fixed diagnostic codes, never URLs, error messages or guest data.
 class CalendarError extends Error {}
 function fail(code){throw new CalendarError(code)}
@@ -54,7 +54,9 @@ async function readBooking(value){
   url=new URL(clean);
  }catch{fail("CONFIG_URL")}
  if(url.origin!=="https://ical.booking.com"||url.pathname!=="/v1/export"||url.username||url.password||!url.searchParams.get("t")) fail("CONFIG_URL");
- const signal=AbortSignal.timeout(8500);
+ const controller=new AbortController();
+ const signal=controller.signal;
+ const timer=setTimeout(()=>controller.abort(),8500);
  let response,raw;
  try{
   response=await fetch(url.href,{redirect:"manual",signal,headers:{Accept:"text/calendar, */*;q=0.1"}});
@@ -64,7 +66,7 @@ async function readBooking(value){
  }catch(e){
   if(e instanceof CalendarError) throw e;
   fail(signal.aborted?"ICAL_TIMEOUT":"ICAL_NETWORK");
- }
+ }finally{clearTimeout(timer)}
  if(raw.length>2097152) fail("ICAL_SIZE");
  if(!raw.trimStart().startsWith("BEGIN:VCALENDAR")) fail("ICAL_CONTENT");
  try{return {busy:parseCalendar(raw),updated:Date.now()}}
@@ -79,8 +81,9 @@ export default {
   try{
    if(!env.BOOKING_ICAL_URL) fail("CONFIG_MISSING");
    if(!memo||Date.now()-memo.updated>=600000){
-    pending??=readBooking(env.BOOKING_ICAL_URL).finally(()=>{pending=null});
-    memo=await pending;
+    // Cache only completed data. Keep ongoing I/O scoped to this request.
+    const result=await readBooking(env.BOOKING_ICAL_URL);
+    if(!memo||result.updated>=memo.updated) memo=result;
    }
    return Response.json(memo,{headers});
   }catch(e){return Response.json({code:e instanceof CalendarError?e.message:"INTERNAL",error:"No se pudo consultar la disponibilidad."},{status:503,headers})}
